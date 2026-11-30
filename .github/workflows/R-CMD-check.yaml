@@ -123,6 +123,21 @@ jobs:
             WRS2=?ignore-before-r=4.1.0
           needs: check
 
+      # CRAN's rstan 2.32.7 fails to compile Stan models on Windows with the
+      # current StanHeaders (stan-dev/rstan#1197). Remove this step once CRAN
+      # has a newer rstan.
+      - name: Install rstan from the Stan r-universe on Windows
+        if: runner.os == 'Windows'
+        run: |
+          if (nzchar(system.file(package = "rstan")) &&
+              packageVersion("rstan") < "2.33") {
+            install.packages(
+              "rstan",
+              repos = c("https://stan-dev.r-universe.dev", getOption("repos"))
+            )
+          }
+        shell: Rscript {0}
+
       - uses: r-lib/actions/check-r-package@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2
         with:
           upload-snapshots: true
