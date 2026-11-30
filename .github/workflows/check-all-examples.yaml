@@ -40,10 +40,11 @@ jobs:
           options(crayon.enabled = TRUE)
 
           # base R and lifecycle deprecations have their own classes; easystats'
-          # own (insight::format_warning()) can only be told apart by their text
+          # own (insight::format_warning()) can only be told apart by their text,
+          # which says "deprecated" or, once removed, "defunct"
           is_deprecation <- function(w) {
             inherits(w, c("deprecatedWarning", "lifecycle_warning_deprecated")) ||
-              grepl("deprecated", conditionMessage(w), ignore.case = TRUE)
+              grepl("deprecated|defunct", conditionMessage(w), ignore.case = TRUE)
           }
 
           # the Rd file whose examples are running
