@@ -54,7 +54,7 @@ jobs:
         if: runner.os == 'Windows'
         run: |
           if (nzchar(system.file(package = "rstan")) &&
-              packageVersion("rstan") < "2.33") {
+              packageVersion("rstan") <= "2.32.7") {
             install.packages(
               "rstan",
               repos = c("https://stan-dev.r-universe.dev", getOption("repos"))
