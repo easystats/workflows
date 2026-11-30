@@ -76,7 +76,7 @@ jobs:
                 } else {
                   annotate("warning", paste("Warning in", rd), conditionMessage(w))
                 }
-                invokeRestart("muffleWarning")
+                tryInvokeRestart("muffleWarning")
               }
             ),
             error = function(e) e
