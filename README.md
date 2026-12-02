@@ -73,7 +73,7 @@ name: test-coverage
 | test-coverage-examples.yaml | Checks code coverage via examples in the manual and vignettes |
 | test-coverage.yaml | Checks code coverage via tests |
 | check-random-test-order.yaml | Randomizes the order in which test files are run to check that tests are self-contained. |
-| check-all-examples.yaml | Runs *all* examples and checks that they execute successfully and without warnings |
+| check-all-examples.yaml | Runs *all* examples and checks that they run without errors or deprecation warnings |
 | check-link-rot.yaml | Checks that there are no outdated links (using `{urlchecker}`) |
 | check-readme.yaml | Checks that the README can be properly rendered |
 | check-spelling.yaml | Checks for spelling mistakes (using `{spelling}`) |
