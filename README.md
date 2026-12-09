@@ -77,10 +77,8 @@ name: test-coverage
 | check-link-rot.yaml | Checks that there are no outdated links (using `{urlchecker}`) |
 | check-readme.yaml | Checks that the README can be properly rendered |
 | check-spelling.yaml | Checks for spelling mistakes (using `{spelling}`) |
-| check-styling.yaml | Checks code formatting against style guide (using `{styler}`) |
 | check-test-warnings.yaml | Checks for warnings in tests |
 | check-vignette-warnings.yaml | Checks for warnings in vignettes |
-| lint.yaml | Runs `{lintr}` on the whole package to check for code quality issues |
 | lint-changed-files.yaml | Runs `{lintr}` on the files that were modified in a PR to check for code quality issues |
 | html-5-check.yaml | Checks that manual pages are valid HTML5 |
 | pkgdown.yaml | Runs the `{pkgdown}` workflow to check that the documentation website can be built |
