@@ -22,8 +22,9 @@ jobs:
         config:
           # CRAN doesn't provide binaries for macOS on R-devel, so skip because
           # it will be too slow otherwise
+          # Release runs on Ubuntu only: on Windows it gave the same result as
+          # devel, and Ubuntu release still reports when devel breaks
           - { os: windows-latest, r: "devel" }
-          - { os: windows-latest, r: "release" }
 
           - { os: ubuntu-latest, r: "devel" }
           - { os: ubuntu-latest, r: "release" }
