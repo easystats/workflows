@@ -78,7 +78,7 @@ name: test-coverage
 
 | Workflow                     | Purpose                                                                                  |
 | :--------------------------- | :--------------------------------------------------------------------------------------- |
-| R-CMD-check-hard.yaml        | Runs R CMD check with hard dependencies only (`Imports`)                                 |
+| R-CMD-check-hard.yaml        | Runs R CMD check with hard dependencies only (`Imports`) on Ubuntu and Windows                               |
 | R-CMD-check.yaml             | Runs standard R CMD check and fails if there are any `WARNING`s or `NOTE`s               |
 | test-coverage-examples.yaml  | Checks code coverage via examples in the manual and vignettes                            |
 | test-coverage.yaml           | Checks code coverage via tests                                                           |
