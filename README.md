@@ -75,6 +75,7 @@ name: test-coverage
 | check-random-test-order.yaml | Randomizes the order in which test files are run to check that tests are self-contained. |
 | check-all-examples.yaml | Runs *all* examples and checks that they run without errors or deprecation warnings |
 | check-link-rot.yaml | Checks that there are no outdated links (using `{urlchecker}`) |
+| check-missing-return-tags.yaml | Checks that exported functions document their return value (using `{checkhelper}`) |
 | check-readme.yaml | Checks that the README can be properly rendered |
 | check-spelling.yaml | Checks for spelling mistakes (using `{spelling}`) |
 | check-styling.yaml | Checks code formatting against style guide (using `{styler}`) |

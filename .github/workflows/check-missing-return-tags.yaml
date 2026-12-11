@@ -1,0 +1,53 @@
+# Checks that every exported function documents its return value.
+# CRAN enforces this for new submissions and may enforce it for updates.
+
+# name: check-missing-return-tags
+
+on:
+  workflow_call:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref }}
+  cancel-in-progress: true
+
+jobs:
+  check-missing-return-tags:
+    runs-on: ubuntu-latest
+    env:
+      GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: r-lib/actions/setup-r@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2
+        with:
+          use-public-rspm: true
+
+      - uses: r-lib/actions/setup-r-dependencies@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2
+        with:
+          cache-version: 2
+          needs: check
+          extra-packages: |
+            any::checkhelper
+            any::cli
+            local::.
+
+      - name: Check for missing return values
+        run: |
+          options(crayon.enabled = TRUE)
+          tags <- checkhelper::audit_tags(".")
+          failing <- lapply(tags, function(x) {
+            tests <- grep("^test_", names(x), value = TRUE)
+            if (length(tests) == 0L) return(x[0L, ])
+            x[rowSums(x[tests] == "not_ok") > 0L, ]
+          })
+          topics <- unlist(lapply(failing, function(x) x[["topic"]]))
+          cli::cli_rule()
+          if (length(topics) > 0L) {
+            print(failing[vapply(failing, nrow, integer(1L)) > 0L])
+            cli::cli_abort("Exported objects without `@return` (or `@noRd`): {.val {topics}}.")
+          } else {
+            cli::cli_alert_success("All exported objects document their return value.")
+          }
+          cli::cli_rule()
+        shell: Rscript {0}
