@@ -85,6 +85,7 @@ name: test-coverage
 | html-5-check.yaml | Checks that manual pages are valid HTML5 |
 | pkgdown.yaml | Runs the `{pkgdown}` workflow to check that the documentation website can be built |
 | pkgdown-no-suggests.yaml | Checks that `{pkgdown}` works with hard dependencies only |
+| check-roxygen-lints.yaml | Lints roxygen comments (using `{roxylint}`) |
 
 ### `easystats`-related workflows
 
