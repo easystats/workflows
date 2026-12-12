@@ -1,5 +1,7 @@
 # Checks the workflow files of this repository with zizmor and actionlint.
 # This workflow runs on this repository only. It is not a reusable workflow.
+# It reports findings without failing until the existing findings are fixed.
+# To make it blocking, remove `continue-on-error` from both steps.
 
 name: check-workflows
 

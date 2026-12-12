@@ -106,7 +106,7 @@ name: test-coverage
 
 | Workflow             | Purpose                                                                                                   |
 | :------------------- | :-------------------------------------------------------------------------------------------------------- |
-| check-workflows.yaml | Audits the files in `.github/` with `zizmor` and `actionlint`. It is not a reusable workflow. |
+| check-workflows.yaml | Audits the files in `.github/` with `zizmor` and `actionlint`. It reports findings without failing. Remove `continue-on-error` from both steps to make it blocking. |
 
 ## Acknowledgments
 
