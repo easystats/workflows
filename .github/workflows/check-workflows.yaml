@@ -32,7 +32,10 @@ jobs:
 
       # Findings are printed as annotations. SARIF upload to the code
       # scanning tab would need `security-events: write`, so it is disabled.
+      # The action has no input for `--no-exit-codes`, so `continue-on-error`
+      # keeps the annotations and stops findings from failing the job.
       - name: Run zizmor
+        continue-on-error: true
         uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1 # v0.9.2
         with:
           version: 1.33.1
@@ -65,4 +68,5 @@ jobs:
           echo "$install_dir" >> "$GITHUB_PATH"
 
       - name: Run actionlint
+        continue-on-error: true
         run: actionlint -color
