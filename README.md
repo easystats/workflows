@@ -92,6 +92,12 @@ name: test-coverage
 |:---|:---|
 | update-to-latest-easystats.yaml | Creates a PR to bump all `easystats` dependencies to their latest CRAN version. |
 
+### Workflows that run on this repository only
+
+| Workflow             | Purpose                                                                                                   |
+| :------------------- | :-------------------------------------------------------------------------------------------------------- |
+| check-workflows.yaml | Audits the files in `.github/` with `zizmor` and `actionlint`. It is not a reusable workflow. |
+
 ## Acknowledgments
 
 These workflows are based on
