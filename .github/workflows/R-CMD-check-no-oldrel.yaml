@@ -115,7 +115,32 @@ jobs:
             VGAM=?ignore-before-r=4.1.0
             WeightIt=?ignore-before-r=4.1.0
             WRS2=?ignore-before-r=4.1.0
+            ${{ (matrix.config.os == 'ubuntu-latest' && matrix.config.r == 'devel') && 'blavaan=?ignore metaBMA=?ignore rstanarm=?ignore' || '' }}
           needs: check
+
+      # Ubuntu R-devel has no binary packages, so every dependency is built
+      # from source. The Stan models in blavaan, metaBMA and rstanarm don't
+      # compile with the Eigen headers in RcppEigen 0.5.0.1-1, and one failed
+      # build stops setup-r-dependencies before any test runs. So on this job
+      # they are left out above and installed here one at a time: a package
+      # that fails to build is skipped with a warning, and its tests skip.
+      - name: Install Stan model packages on Ubuntu R-devel
+        if: matrix.config.os == 'ubuntu-latest' && matrix.config.r == 'devel'
+        run: |
+          stan_pkgs <- c("blavaan", "metaBMA", "rstanarm")
+          desc <- read.dcf("DESCRIPTION", fields = c("Depends", "Imports", "Suggests"))
+          listed <- trimws(sub("\\(.*", "", unlist(strsplit(desc[!is.na(desc)], ","))))
+          library(pak, lib.loc = Sys.getenv("R_LIB_FOR_PAK"))
+          for (pkg in intersect(stan_pkgs, listed)) {
+            tryCatch(
+              pak::pkg_install(pkg),
+              error = function(e) {
+                message(conditionMessage(e))
+                cat(sprintf("::warning::%s failed to build, so its tests are skipped\n", pkg))
+              }
+            )
+          }
+        shell: Rscript {0}
 
       # CRAN's rstan 2.32.7 fails to compile Stan models on Windows with the
       # current StanHeaders (stan-dev/rstan#1197). Remove this step once CRAN
