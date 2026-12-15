@@ -5,6 +5,11 @@
 
 on:
   workflow_call:
+    inputs:
+      extra-repositories:
+        description: Additional CRAN-like repositories for package dependencies.
+        type: string
+        default: ""
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref }}
@@ -21,6 +26,7 @@ jobs:
       - uses: r-lib/actions/setup-r@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2
         with:
           use-public-rspm: true
+          extra-repositories: ${{ inputs.extra-repositories }}
 
       - uses: r-lib/actions/setup-r-dependencies@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2
         with:
