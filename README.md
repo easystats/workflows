@@ -36,6 +36,26 @@ jobs:
     uses: easystats/workflows/.github/workflows/check-spelling.yaml@main
 ```
 
+### Uploading test coverage to Codecov
+
+The test coverage workflow generates a Cobertura report and uploads it
+with the Codecov action. If [Codecov requires
+authentication](https://docs.codecov.com/docs/codecov-tokens) for your
+repository, add a `CODECOV_TOKEN` secret in the caller repository and
+pass it to the reusable workflow.
+
+``` yaml
+jobs:
+  test-coverage:
+    uses: easystats/workflows/.github/workflows/test-coverage.yaml@main
+    secrets:
+      CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+```
+
+Upload errors fail the workflow on pushes and on pull requests that
+supply a token. If coverage generation fails, the workflow prints and
+saves any available testthat output.
+
 ## Copying workflows
 
 If you wish to copy any of these workflows in your own pages, you can do
@@ -77,10 +97,8 @@ name: test-coverage
 | check-link-rot.yaml | Checks that there are no outdated links (using `{urlchecker}`) |
 | check-readme.yaml | Checks that the README can be properly rendered |
 | check-spelling.yaml | Checks for spelling mistakes (using `{spelling}`) |
-| check-styling.yaml | Checks code formatting against style guide (using `{styler}`) |
 | check-test-warnings.yaml | Checks for warnings in tests |
 | check-vignette-warnings.yaml | Checks for warnings in vignettes |
-| lint.yaml | Runs `{lintr}` on the whole package to check for code quality issues |
 | lint-changed-files.yaml | Runs `{lintr}` on the files that were modified in a PR to check for code quality issues |
 | html-5-check.yaml | Checks that manual pages are valid HTML5 |
 | pkgdown.yaml | Runs the `{pkgdown}` workflow to check that the documentation website can be built |
