@@ -1,3 +1,7 @@
+# DEPRECATED: use check-no-warnings.yaml, which runs examples, tests, and
+# vignettes with warnings as errors in one job. This workflow is kept only for
+# repositories that still call it and will be removed once they have migrated.
+
 # To understand the aim and scope of this workflow, have a look at these slides:
 # https://indrajeetpatil.github.io/preventive-r-package-care/
 
