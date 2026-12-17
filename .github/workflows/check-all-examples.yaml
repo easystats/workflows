@@ -32,6 +32,44 @@ jobs:
             any::devtools
             ivprobit=?ignore-before-r=100.0.0
             local::.
+            blavaan=?ignore
+            metaBMA=?ignore
+            rstanarm=?ignore
+
+      # Posit Package Manager has no binaries of blavaan, metaBMA and rstanarm
+      # for Ubuntu 26.04 or for R-devel, and their Stan models don't compile
+      # from source there, so one failed build stops setup-r-dependencies.
+      # They are left out above and installed here as binaries of their CRAN
+      # releases from cran.r-universe.dev. Where r-universe has no binary (R
+      # older than the current release), the source build is tried, and a
+      # package that fails to install is left out with a warning, so the tests
+      # and examples that check for it skip. Remove this step and the ?ignore
+      # entries once these packages install on the runner's Ubuntu release:
+      # from Posit's binaries on R release (a `curl -sI` of the package file
+      # with an R user agent shows `x-package-type: binary`), and from source
+      # on R-devel.
+      - name: Install Stan model packages from cran.r-universe.dev
+        run: |
+          stan_pkgs <- c("blavaan", "metaBMA", "rstanarm")
+          desc <- read.dcf("DESCRIPTION")
+          fields <- grep("^(Depends|Imports|Suggests|Config/Needs/)", colnames(desc), value = TRUE)
+          listed <- trimws(sub("\\(.*", "", unlist(strsplit(desc[, fields], ","))))
+          pkgs <- intersect(stan_pkgs, listed)
+          os_release <- readLines("/etc/os-release")
+          codename <- sub("^VERSION_CODENAME=", "", grep("^VERSION_CODENAME=", os_release, value = TRUE))
+          binary_repo <- sprintf(
+            "https://cran.r-universe.dev/bin/linux/%s-%s/%s.%s/",
+            codename, R.version$arch, R.version$major, sub("\\..*", "", R.version$minor)
+          )
+          if (length(pkgs) > 0L) {
+            install.packages(pkgs, repos = c(binary_repo, getOption("repos")))
+          }
+          for (pkg in pkgs) {
+            if (!requireNamespace(pkg, quietly = TRUE)) {
+              cat(sprintf("::warning::%s could not be installed and is left out\n", pkg))
+            }
+          }
+        shell: Rscript {0}
 
       # Deprecation warnings fail the check. Other warnings, which some examples
       # raise on purpose, show up as annotations and do not fail it.
