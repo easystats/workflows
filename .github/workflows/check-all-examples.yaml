@@ -41,13 +41,17 @@ jobs:
       # from source there, so one failed build stops setup-r-dependencies.
       # They are left out above and installed here as binaries of their CRAN
       # releases from cran.r-universe.dev. Where r-universe has no binary (R
-      # older than the current release), the source build is tried, and a
-      # package that fails to install is left out with a warning, so the tests
-      # and examples that check for it skip. Remove this step and the ?ignore
-      # entries once these packages install on the runner's Ubuntu release:
-      # from Posit's binaries on R release (a `curl -sI` of the package file
-      # with an R user agent shows `x-package-type: binary`), and from source
-      # on R-devel.
+      # older than the current release), the source build is tried. These
+      # packages and their dependencies are outside pak's plan, so pak doesn't
+      # install their system libraries (rstanarm loads igraph, which needs
+      # libglpk); sysreqs_fix_installed() installs the missing ones for the
+      # packages in the job's library. A package that still can't be loaded
+      # is removed with a warning, so the tests and examples that check for it
+      # skip and pkgdown doesn't load it to link to its functions. Remove this
+      # step and the ?ignore entries once these packages install on the
+      # runner's Ubuntu release: from Posit's binaries on R release (a
+      # `curl -sI` of the package file with an R user agent shows
+      # `x-package-type: binary`), and from source on R-devel.
       - name: Install Stan model packages from cran.r-universe.dev
         run: |
           stan_pkgs <- c("blavaan", "metaBMA", "rstanarm")
@@ -63,9 +67,17 @@ jobs:
           )
           if (length(pkgs) > 0L) {
             install.packages(pkgs, repos = c(binary_repo, getOption("repos")))
+            tryCatch(
+              {
+                library(pak, lib.loc = Sys.getenv("R_LIB_FOR_PAK"))
+                pak::sysreqs_fix_installed()
+              },
+              error = function(e) message(conditionMessage(e))
+            )
           }
           for (pkg in pkgs) {
             if (!requireNamespace(pkg, quietly = TRUE)) {
+              if (nzchar(system.file(package = pkg))) remove.packages(pkg, lib = .libPaths()[1])
               cat(sprintf("::warning::%s could not be installed and is left out\n", pkg))
             }
           }
