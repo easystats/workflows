@@ -6,6 +6,9 @@
 on:
   workflow_call:
 
+permissions:
+  contents: read
+
 jobs:
   check-spelling:
     runs-on: ubuntu-latest
