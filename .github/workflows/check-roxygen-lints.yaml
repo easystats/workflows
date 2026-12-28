@@ -1,0 +1,67 @@
+# Lints roxygen comments with {roxylint}: sentence case for titles and
+# parameter descriptions, full stops where the tidyverse style requires them.
+# A package can override the default `roxylint::tidy` linters with
+# `Config/roxylint` in DESCRIPTION. See https://openpharma.github.io/roxylint/
+
+# name: check-roxygen-lints
+
+on:
+  workflow_call:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref }}
+  cancel-in-progress: true
+
+jobs:
+  check-roxygen-lints:
+    runs-on: ubuntu-latest
+    env:
+      GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: r-lib/actions/setup-r@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2
+        with:
+          use-public-rspm: true
+
+      - uses: r-lib/actions/setup-r-dependencies@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2
+        with:
+          cache-version: 2
+          needs: check
+          extra-packages: |
+            any::cli
+            any::desc
+            any::roxylint
+            any::roxygen2
+            local::.
+
+      - name: Lint roxygen comments
+        run: |
+          options(crayon.enabled = TRUE)
+          # Use the tidyverse linters unless the package configures its own.
+          # The change stays on the runner and is not committed.
+          description <- desc::desc(".")
+          if (is.na(description$get_field("Config/roxylint", default = NA))) {
+            description$set("Config/roxylint", "list(linters = roxylint::tidy)")
+            description$write()
+          }
+          lints <- character()
+          withCallingHandlers(
+            roxygen2::roxygenise(".", roclets = "roxylint::roxylint"),
+            message = function(m) {
+              msg <- cli::ansi_strip(conditionMessage(m))
+              if (grepl("[[][^]]+:[0-9]+[]] @", msg)) {
+                lints <<- c(lints, trimws(msg))
+              }
+            }
+          )
+          cli::cli_rule()
+          if (length(lints) > 0L) {
+            writeLines(lints)
+            cli::cli_abort("{length(lints)} roxygen lint{?s} found.")
+          } else {
+            cli::cli_alert_success("No roxygen lints found.")
+          }
+          cli::cli_rule()
+        shell: Rscript {0}
